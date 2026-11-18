@@ -71,6 +71,9 @@ MODULE INPUT_VARS
   !cutoff for spectral summation
   real(8)                      :: gs_deg_threshold
   !Absolute energy threshold used to select degenerate ground states
+  integer                      :: rdm_target_nstates
+  !Minimum number of low-energy states mixed into the truncation RDM.
+  !Zero targets only the complete ground-state manifold.
   logical,allocatable          :: gf_flag(:)
   !evaluate Green's functions for Norb+1
   logical,allocatable          :: chispin_flag(:)
@@ -338,6 +341,13 @@ contains
          comment="Absolute energy threshold for ground-state degeneracy.")
     if(.NOT.ieee_is_finite(gs_deg_threshold).OR.gs_deg_threshold<0d0)&
          error stop "read_input ERROR: GS_DEG_THRESHOLD must be finite and non-negative"
+    call parse_input_variable(rdm_target_nstates,"RDM_TARGET_NSTATES",&
+         INPUTunit,default=0,&
+         comment="Minimum low-energy states in the truncation RDM; 0 uses the GS manifold.")
+    if(rdm_target_nstates<0)&
+         error stop "read_input ERROR: RDM_TARGET_NSTATES must be non-negative"
+    if(rdm_target_nstates>lanc_neigen)&
+         error stop "read_input ERROR: RDM_TARGET_NSTATES exceeds LANC_NEIGEN"
     call parse_input_variable(lanc_ncv_factor,"LANC_NCV_FACTOR",INPUTunit,default=10,&
          comment="Set the size of the Arpack block (Ncv=lanc_ncv_factor*Neigen+lanc_ncv_add)")
     call parse_input_variable(lanc_ncv_add,"LANC_NCV_ADD",INPUTunit,default=0,&

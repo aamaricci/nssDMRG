@@ -266,6 +266,28 @@ contains
   end function get_gs_degeneracy
 
 
+  ! Return the number of low-energy states used to construct the truncation
+  ! RDM.  The complete ground-state manifold is always retained.  A positive
+  ! RDM_TARGET_NSTATES requests at least that many computed states, while zero
+  ! preserves the ground-manifold-only behavior.  If a small superblock has
+  ! fewer states than requested, all available states are used.
+  function get_rdm_target_nstates() result(Ntarget)
+    integer :: Ntarget,Navailable,Nrequested
+    !
+    ! Validate the available eigensystem and select the target count.
+    if(.not.allocated(gs_energy))&
+         error stop "get_rdm_target_nstates ERROR: gs_energy is not allocated"
+    if(size(gs_energy)==0)&
+         error stop "get_rdm_target_nstates ERROR: gs_energy is empty"
+    if(rdm_target_nstates<0)&
+         error stop "get_rdm_target_nstates ERROR: target must be non-negative"
+    Navailable=size(gs_energy)
+    Nrequested=min(rdm_target_nstates,Navailable)
+    Ntarget=max(get_gs_degeneracy(),Nrequested)
+    !
+  end function get_rdm_target_nstates
+
+
   !Initialize the target QNs, find the local limits, and check the final target.
   !Call after the sites are ready, before constructing blocks or loading a restart.
   subroutine setup_target_qn()

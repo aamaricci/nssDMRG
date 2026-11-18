@@ -356,7 +356,7 @@ contains
     character(len=1)          :: type
     integer,optional          :: label,sweep
     character(len=1),optional :: link
-    integer                   :: iLabel,unit,i,Ngs
+    integer                   :: iLabel,unit,i,Ngs,Nrdm
     character(len=1)          :: ilink
     integer                   :: m_sb
     integer                   :: m_rleft,m_rright
@@ -478,6 +478,7 @@ contains
     !In DMRG_SUPERBLOCK:
     call sb_diag()
     Ngs=get_gs_degeneracy()
+    Nrdm=get_rdm_target_nstates()
     if(MpiMaster)then
       if(Ngs==size(gs_energy).AND.size(gs_energy)<size(sb_states))then
          write(LOGfile,*)"WARNING: all computed eigenstates belong to the ground-state manifold."
@@ -502,6 +503,8 @@ contains
             "Ground-state degeneracy              :",Ngs
        write(LOGfile,"(A,ES24.15)")&
             "GS degeneracy threshold              :",gs_deg_threshold
+       write(LOGfile,"(A,I12)")&
+            "RDM target states                    :",Nrdm
        if(Ngs<size(gs_energy))write(LOGfile,"(A,ES24.15)")&
             "First non-GS splitting               :",gs_energy(Ngs+1)-gs_energy(1)
        write(LOGfile,*)"- - - - - - - - - - - - - - - - - - - - -"

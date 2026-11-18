@@ -48,9 +48,9 @@ contains
   !       GET REDUCED DENSITY MATRIX 
   !##################################################################
   subroutine sb_get_rdm()
-    integer                               :: isb,igs,Ngs
+    integer                               :: isb,istate,Ntarget
     integer                               :: Nleft,Nright,m_sb,Neig,Npredict
-    real(8)                               :: gs_weight
+    real(8)                               :: target_weight
     real(8),dimension(:),allocatable      :: sb_qn,qn
     integer,dimension(:),allocatable      :: sb_map
 #ifdef _CMPLX
@@ -79,7 +79,7 @@ contains
 #else
     v_state = gs_vector    
 #endif
-    Ngs=get_gs_degeneracy()
+    Ntarget=get_rdm_target_nstates()
     Npredict=0
     if(lanc_target_prediction)Npredict=Neig
     if(Npredict>0.and.MpiMaster)then
@@ -92,7 +92,7 @@ contains
        allocate(wf_old_target,source=current_target_qn)
        wf_old_nr=right%dim
     endif
-    gs_weight=1d0/dble(Ngs)
+    target_weight=1d0/dble(Ntarget)
     !
     !
     t0=t_start()
@@ -111,20 +111,20 @@ contains
           !LEFT:
           qn  = sb_qn
           rho = build_density_matrix(Nleft,Nright,v_state(:,1),sb_map,'left')
-          rho = gs_weight*rho
-          do igs=2,Ngs
-             rho = rho + gs_weight*build_density_matrix(&
-                  Nleft,Nright,v_state(:,igs),sb_map,'left')
+          rho = target_weight*rho
+          do istate=2,Ntarget
+             rho = rho + target_weight*build_density_matrix(&
+                  Nleft,Nright,v_state(:,istate),sb_map,'left')
           enddo
           call rho_left%append(rho,qn=qn,map=left%sectors(1)%map(qn=qn))
           !
           !RIGHT:
           qn  = current_target_qn-sb_qn
           rho = build_density_matrix(Nleft,Nright,v_state(:,1),sb_map,'right') 
-          rho = gs_weight*rho
-          do igs=2,Ngs
-             rho = rho + gs_weight*build_density_matrix(&
-                  Nleft,Nright,v_state(:,igs),sb_map,'right')
+          rho = target_weight*rho
+          do istate=2,Ntarget
+             rho = rho + target_weight*build_density_matrix(&
+                  Nleft,Nright,v_state(:,istate),sb_map,'right')
           enddo
           call rho_right%append(rho,qn=qn,map=right%sectors(1)%map(qn=qn))
           !

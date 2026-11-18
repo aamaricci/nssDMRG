@@ -224,7 +224,10 @@ only at the moment when that contribution is applied to the vector. Thus the mem
 
 `LANC_TOLERANCE` defaults to `1d-10`. It is an ARPACK relative Ritz
 convergence tolerance; `GS_DEG_THRESHOLD` remains a separate absolute energy
-cutoff for selecting the states included in the ground-state density matrix.
+cutoff for selecting the physical ground-state manifold used by the density
+matrix and observables. `RDM_TARGET_NSTATES` can additionally mix a fixed
+minimum number of low-energy states into the truncation density matrix without
+changing the states averaged in measurements.
 For a nearly degenerate manifold, compare the low-energy subspace and the
 subsequent DMRG trajectory before relaxing the solver tolerance further.
 `LANC_CHECK_RESIDUAL=T` optionally measures the absolute norm
@@ -662,11 +665,16 @@ status is logged together with the number of converged states.
 | `LANC_NCV_ADD` | `0` | Additive search-space size |
 | `LANC_CHECK_RESIDUAL` | `F` | Evaluate `||H psi_i-E_i psi_i||` after the solve |
 | `LANC_TARGET_PREDICTION` | `F` | Enable correlated iDMRG initial guesses |
+| `RDM_TARGET_NSTATES` | `0` | Minimum low-energy states mixed into the truncation RDM; `0` uses the ground-state manifold |
 
 `LANC_CHECK_RESIDUAL=T` adds one extra Hamiltonian application per returned
-state and reports the absolute Ritz residual. It is intended for validation;
+state and reports the absolute Ritz residual. It is intended for validation.
 `GS_DEG_THRESHOLD` remains an independent absolute energy threshold used to
-select the ground-state manifold for the density matrix.
+select the physical ground-state manifold. A positive
+`RDM_TARGET_NSTATES <= LANC_NEIGEN` targets at least that many low-energy
+states with equal weights in the truncation RDM. The complete degenerate
+ground-state manifold is always retained. Measurements continue to average
+only the states selected by `GS_DEG_THRESHOLD`.
 
 #### Correlated wave-function prediction
 
